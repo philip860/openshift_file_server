@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: http-fileserver
+  namespace: file-server
+  labels:
+    app: http-fileserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: http-fileserver
+  template:
+    metadata:
+      labels:
+        app: http-fileserver
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:stable-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            # ConfigMap-based NGINX vhost config
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
+
+            # PVC-backed files directory (no ConfigMap size limits)
+            - name: files
+              mountPath: /usr/share/nginx/html/files
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: nginx-conf
+        - name: files
+          persistentVolumeClaim:
+            claimName: files-pvc

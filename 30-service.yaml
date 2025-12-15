@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: http-fileserver
+  namespace: file-server
+  labels:
+    app: http-fileserver
+spec:
+  selector:
+    app: http-fileserver
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

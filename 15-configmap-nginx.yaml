@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-conf
+  namespace: file-server
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      server_name _;
+
+      # Friendly default: bounce / to /files/
+      location = / {
+        return 302 /files/;
+      }
+
+      # Serve files from the PVC-mounted directory
+      location /files/ {
+        alias /usr/share/nginx/html/files/;
+        autoindex on;
+        autoindex_exact_size off;
+        autoindex_localtime on;
+        try_files $uri $uri/ =404;
+      }
+    }

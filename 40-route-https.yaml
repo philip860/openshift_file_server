@@ -1,0 +1,16 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: http-fileserver
+  namespace: file-server
+  labels:
+    app: http-fileserver
+spec:
+  to:
+    kind: Service
+    name: http-fileserver
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
